@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   agendador-tarefas:
     build: ../../agendador_de_tarefas
@@ -17,7 +15,7 @@ services:
     ports:
       - "8083:8083"
     environment:
-      - USUARIO_URL=http://usuario:8080
+      - USUARIO_URL=http://usuario:8080/usuario
       - AGENDADOR_TAREFAS_URL=agendador-tarefas:8081/tarefas
       - NOTIFICACAO_URL=notificacao:8082/email
     depends_on:
@@ -41,24 +39,32 @@ services:
     ports:
       - "8082:8082"
   postgres:
-    image: postgres:latest
+    image: postgres:17              # versão fixa (evite :latest)
     container_name: postgres
-    restart: no
+    restart: unless-stopped         # sobe junto com o Docker Desktop
     environment:
       POSTGRES_DB: db_usuario
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: admin
     ports:
       - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # <- o "cofre" com nome fixo
 
   mongo:
-    image: mongo:latest
+    image: mongo:8                  # versão fixa
     container_name: mongo
-    restart: no
+    restart: unless-stopped
     ports:
       - "27017:27017"
     environment:
       MONGO_INITDB_DATABASE: db_agendador
+    volumes:
+      - mongo_data:/data/db         # <- idem para as tarefas
+
+volumes: # <- declare os volumes no final do arquivo
+    postgres_data:
+    mongo_data:
 
 networks:
   default:
